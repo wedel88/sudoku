@@ -17,16 +17,50 @@ public class sudoku {
         return board;
     }
 
+    // Prüft, wie viele Lösungen ein Rätsel hat (stoppt bei 2)
+    private static int countSolutions(int[][] board, int count) {
+        for (int r = 0; r < 9; r++) {
+            for (int c = 0; c < 9; c++) {
+                if (board[r][c] == 0) {
+                    for (int num = 1; num <= 9; num++) {
+                        if (isValidPlacement(board, r, c, num)) {
+                            board[r][c] = num;
+                            count = countSolutions(board, count);
+                            board[r][c] = 0;
+                            if (count >= 2) return count; // Mehr als 1 Lösung -> sofort Abbruch
+                        }
+                    }
+                    return count;
+                }
+            }
+        }
+        return count + 1;
+    }
+
+    // Generiert ein Rätsel mit genau einer eindeutigen Lösung
     private static void makePuzzle(int[][] board, int holes) {
         int removed = 0;
-        while (removed < holes) {
-            int row = (int) (Math.random() * size);
-            int col = (int) (Math.random() * size);
+        int attempts = 0;
+
+        while (removed < holes && attempts < 200) {
+            int row = (int) (Math.random() * 9);
+            int col = (int) (Math.random() * 9);
 
             if (board[row][col] != 0) {
-                board[row][col] = 0; // 0 steht für leer
-                removed++;
+                int temp = board[row][col];
+                board[row][col] = 0;
+
+                // Kopie des Boards prüfen
+                int[][] copy = new int[9][9];
+                for (int i = 0; i < 9; i++) copy[i] = board[i].clone();
+
+                if (countSolutions(copy, 0) != 1) {
+                    board[row][col] = temp; // Wieder einsetzen, falls unklar
+                } else {
+                    removed++;
+                }
             }
+            attempts++;
         }
     }
 
